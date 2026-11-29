@@ -19,6 +19,7 @@ import ChatPage from "./ChatPage";
 import { localStorageService } from "../services/localStorage";
 import { exportToPDF, exportToWord, exportToJSON, importFromJSON, importFromJSONString } from "../utils/exportImport";
 import { isElectron, openJsonFile } from "../utils/electron";
+import logoUrl from "../assets/interview-prep-logo.png";
 
 const calculateRemainingTime = (expiresAt, now) => {
   if (!expiresAt) return null;
@@ -810,7 +811,7 @@ function LanguageTabs({ user, onUserUpdated, onSignOut }) {
         {languages.length === 0 ? (
           <div className="w-full max-w-5xl mx-auto bg-white rounded-2xl shadow-lg p-6 m-7">
             <div className="text-center py-12">
-              <div className="text-6xl mb-4">📚</div>
+              <img src={logoUrl} alt="Interview Prep" className="mx-auto mb-4 h-20 w-20 rounded-2xl object-cover shadow-md" />
               <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome to Interview Prep!</h2>
               <p className="text-gray-600 mb-6">Start by adding your first programming language to organize your interview questions.</p>
               <button

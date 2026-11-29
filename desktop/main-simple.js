@@ -8,6 +8,9 @@ const { autoUpdater } = require("electron-updater");
 let mainWindow = null;
 const isDev = !app.isPackaged;
 const sessionDataPath = path.join(app.getPath("temp"), "Interview Prep", "SessionData");
+const appIconPath = isDev
+  ? path.join(__dirname, "..", "client", "src", "assets", "Code_Generated_Imag.ico")
+  : path.join(process.resourcesPath, "Code_Generated_Imag.ico");
 
 fs.mkdirSync(sessionDataPath, { recursive: true });
 app.setPath("sessionData", sessionDataPath);
@@ -73,6 +76,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
+    icon: appIconPath,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,

@@ -30,6 +30,10 @@
       {
         "from": "../client/dist",
         "to": "client/dist"
+      },
+      {
+        "from": "../client/src/assets/Code_Generated_Imag.ico",
+        "to": "Code_Generated_Imag"
       }
     ],
     "publish": {
@@ -39,7 +43,7 @@
     },
     "win": {
       "target": "nsis",
-      "icon": "icon.ico",
+      "icon": "../client/src/assets/interview-prep-logo.ico",
       "signAndEditExecutable": false
     },
     "nsis": {
