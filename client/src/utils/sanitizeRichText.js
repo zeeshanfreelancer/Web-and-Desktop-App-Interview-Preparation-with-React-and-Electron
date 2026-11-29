@@ -25,14 +25,15 @@ export const sanitizeRichText = (html) => {
   const sanitizeNode = (node) => {
     for (const child of [...node.children]) {
       if (!ALLOWED_TAGS.has(child.tagName)) {
-        child.replaceWith(...child.childNodes);
-        sanitizeNode(node);
+        // Sanitize descendants before unwrapping the unsupported element. Re-running
+        // the parent traversal here made rich-text imports exponentially expensive.
+        sanitizeNode(child);
+        child.replaceWith(...[...child.childNodes]);
         continue;
       }
 
       const color = child.getAttribute("color");
       const size = child.getAttribute("size");
-      child.replaceChildren(...child.childNodes);
       for (const attribute of [...child.attributes]) {
         child.removeAttribute(attribute.name);
       }
