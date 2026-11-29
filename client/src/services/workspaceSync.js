@@ -12,6 +12,18 @@ const questionId = (question) => question._id || question.id;
 const updatedAt = (question) => new Date(question.updatedAt || question.createdAt || 0).getTime();
 const byteSize = (value) => new Blob([JSON.stringify(value)]).size;
 const questionCount = (workspace) => Object.values(workspace.questions || {}).reduce((total, questions) => total + (Array.isArray(questions) ? questions.length : 0), 0);
+const animateProgress = (target, message, duration = 2_500) => new Promise((resolve) => {
+  const start = status.progress;
+  const startedAt = Date.now();
+  const tick = () => {
+    const elapsed = Date.now() - startedAt;
+    const completion = Math.min(elapsed / duration, 1);
+    emit({ progress: Math.round(start + ((target - start) * completion)), message });
+    if (completion < 1) window.setTimeout(tick, 50);
+    else resolve();
+  };
+  tick();
+});
 
 function emit(next) {
   status = { ...status, ...next };
@@ -94,16 +106,20 @@ export const workspaceSync = {
     ensureReady();
     syncing = true;
     try {
-      emit({ state: "syncing", progress: 10, message: "Preparing your workspace…" });
+      emit({ state: "syncing", progress: 1, message: "Preparing your workspace..." });
       const local = localStorageService.getWorkspaceSnapshot();
-      emit({ progress: 35, message: "Checking cloud changes…" });
-      const cloud = await fetchCloudWorkspace();
+      const cloudRequest = fetchCloudWorkspace();
+      await animateProgress(25, "Checking cloud changes...");
+      const cloud = await cloudRequest;
       const workspace = mergeWorkspace(local, cloud || { languages: [], questions: {} });
       localStorageService.replaceWorkspaceSnapshot(workspace);
       const totalBytes = byteSize(workspace);
-      emit({ progress: 70, totalBytes, message: "Uploading workspace…" });
-      const { error } = await supabase.from("user_workspaces").upsert({ user_id: activeUserId, languages: workspace.languages, questions: workspace.questions, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      await animateProgress(60, "Preparing data for upload...");
+      const saveRequest = supabase.from("user_workspaces").upsert({ user_id: activeUserId, languages: workspace.languages, questions: workspace.questions, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      await animateProgress(85, "Saving workspace securely...");
+      const { error } = await saveRequest;
       if (error) throw error;
+      await animateProgress(100, "Finalizing workspace sync...");
       const lastSyncAt = new Date().toISOString();
       emit({ state: "complete", progress: 100, lastSyncAt, totalBytes, message: "Workspace synced successfully." });
       saveMetadata();
@@ -120,12 +136,17 @@ export const workspaceSync = {
     ensureReady();
     syncing = true;
     try {
-      emit({ state: "syncing", progress: 20, message: "Downloading your saved workspace…" });
-      const cloud = await fetchCloudWorkspace();
+      emit({ state: "syncing", progress: 1, message: "Preparing saved data download..." });
+      const cloudRequest = fetchCloudWorkspace();
+      await animateProgress(30, "Downloading your saved workspace...");
+      const cloud = await cloudRequest;
       if (!cloud) throw new Error("No saved workspace was found for this account.");
+      await animateProgress(65, "Combining saved workspace data...");
       const workspace = mergeWorkspace(localStorageService.getWorkspaceSnapshot(), cloud);
       localStorageService.replaceWorkspaceSnapshot(workspace);
+      await animateProgress(90, "Saving workspace on this device...");
       const totalBytes = byteSize(workspace);
+      await animateProgress(100, "Finalizing saved workspace...");
       const lastSyncAt = new Date().toISOString();
       emit({ state: "complete", progress: 100, lastSyncAt, totalBytes, message: "Saved workspace loaded on this device." });
       saveMetadata();
