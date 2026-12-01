@@ -7,13 +7,9 @@ const { autoUpdater } = require("electron-updater");
 
 let mainWindow = null;
 const isDev = !app.isPackaged;
-const sessionDataPath = path.join(app.getPath("temp"), "Interview Prep", "SessionData");
 const appIconPath = isDev
   ? path.join(__dirname, "..", "client", "src", "assets", "Code_Generated_Imag.ico")
   : path.join(process.resourcesPath, "Code_Generated_Imag.ico");
-
-fs.mkdirSync(sessionDataPath, { recursive: true });
-app.setPath("sessionData", sessionDataPath);
 
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {

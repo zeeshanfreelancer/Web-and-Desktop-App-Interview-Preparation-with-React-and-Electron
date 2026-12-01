@@ -30,9 +30,14 @@ function emit(next) {
   listeners.forEach((listener) => listener(status));
 }
 
-function saveMetadata() {
+function saveMetadata(cloudUpdatedAt = null) {
   if (!activeUserId) return;
-  localStorage.setItem(metadataKey(activeUserId), JSON.stringify({ lastSyncAt: status.lastSyncAt, totalBytes: status.totalBytes }));
+  const previous = loadMetadata(activeUserId);
+  localStorage.setItem(metadataKey(activeUserId), JSON.stringify({
+    lastSyncAt: status.lastSyncAt,
+    totalBytes: status.totalBytes,
+    cloudUpdatedAt: cloudUpdatedAt || previous.cloudUpdatedAt || null
+  }));
 }
 
 function loadMetadata(userId) {
@@ -95,7 +100,12 @@ export const workspaceSync = {
       const local = localStorageService.getWorkspaceSnapshot();
       const cloudHasData = cloud && (cloud.languages?.length || questionCount(cloud));
       const localHasData = local.languages.length || questionCount(local);
-      return { needsRestore: Boolean(cloudHasData && !localHasData), cloudUpdatedAt: cloud?.updated_at || null, cloudBytes: cloud ? byteSize({ languages: cloud.languages, questions: cloud.questions }) : 0 };
+      const cloudWasAlreadyHandled = Boolean(
+        saved.cloudUpdatedAt
+        && cloud?.updated_at
+        && new Date(saved.cloudUpdatedAt).getTime() >= new Date(cloud.updated_at).getTime()
+      );
+      return { needsRestore: Boolean(cloudHasData && !localHasData && !cloudWasAlreadyHandled), cloudUpdatedAt: cloud?.updated_at || null, cloudBytes: cloud ? byteSize({ languages: cloud.languages, questions: cloud.questions }) : 0 };
     } catch (error) {
       console.warn("Workspace availability check failed:", error.message);
       return { needsRestore: false };
@@ -115,14 +125,15 @@ export const workspaceSync = {
       localStorageService.replaceWorkspaceSnapshot(workspace);
       const totalBytes = byteSize(workspace);
       await animateProgress(60, "Preparing data for upload...");
-      const saveRequest = supabase.from("user_workspaces").upsert({ user_id: activeUserId, languages: workspace.languages, questions: workspace.questions, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      const cloudUpdatedAt = new Date().toISOString();
+      const saveRequest = supabase.from("user_workspaces").upsert({ user_id: activeUserId, languages: workspace.languages, questions: workspace.questions, updated_at: cloudUpdatedAt }, { onConflict: "user_id" });
       await animateProgress(85, "Saving workspace securely...");
       const { error } = await saveRequest;
       if (error) throw error;
       await animateProgress(100, "Finalizing workspace sync...");
       const lastSyncAt = new Date().toISOString();
       emit({ state: "complete", progress: 100, lastSyncAt, totalBytes, message: "Workspace synced successfully." });
-      saveMetadata();
+      saveMetadata(cloudUpdatedAt);
       return status;
     } catch (error) {
       emit({ state: "error", progress: 0, message: error.message || "Workspace sync failed." });
@@ -149,7 +160,7 @@ export const workspaceSync = {
       await animateProgress(100, "Finalizing saved workspace...");
       const lastSyncAt = new Date().toISOString();
       emit({ state: "complete", progress: 100, lastSyncAt, totalBytes, message: "Saved workspace loaded on this device." });
-      saveMetadata();
+      saveMetadata(cloud.updated_at);
       return status;
     } catch (error) {
       emit({ state: "error", progress: 0, message: error.message || "Could not load the saved workspace." });
