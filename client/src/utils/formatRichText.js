@@ -30,14 +30,28 @@ const asTable = (rows, headerRow = null) => {
   return `<table>${header}<tbody>${body}</tbody></table>`;
 };
 
-const textFromRichContent = (value) => {
+const getSanitizedMarkup = (value) => {
   const container = document.createElement("div");
   container.innerHTML = sanitizeRichText(value || "");
+  return container.innerHTML;
+};
+
+const textFromRichContent = (markup) => {
+  const container = document.createElement("div");
+  container.innerHTML = markup;
   return (container.innerText || "").replace(/\u00a0/g, " ").replace(/\r\n?/g, "\n").trim();
 };
 
 export const formatRichText = (value) => {
-  const text = textFromRichContent(value);
+  const markup = getSanitizedMarkup(value);
+  // Pasting from a document or another web page can already produce useful HTML.
+  // Do not flatten a table, list, heading, or code block and then try to guess it
+  // again from its text; preserve that structure when Auto-format is clicked again.
+  if (/<\/?(?:h[1-4]|ul|ol|li|table|thead|tbody|tr|th|td|pre|code)\b/i.test(markup)) {
+    return markup;
+  }
+
+  const text = textFromRichContent(markup);
   if (!text) return "";
 
   // Keep complete JSON documents as readable, copyable code rather than treating

@@ -500,8 +500,8 @@ export default function QuestionBoard({
 
               {/* Answer Input */}
               <div>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold text-gray-700">Answer</label><button type="button" onClick={formatAnswer} disabled={!editingAnswerText.trim()} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50" title="Format headings, lists, tables, JSON, and code blocks"><FiAlignLeft />Auto-format answer</button></div>
-                <p className="mb-2 text-xs text-gray-500">Formats the current unsaved answer. Review the result, then save the question.</p>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold text-gray-700">Answer</label><button type="button" onClick={formatAnswer} disabled={!editingAnswerText.trim()} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50" title="Format plain text while preserving existing tables, lists, headings, and code"><FiAlignLeft />Auto-format answer</button></div>
+                <p className="mb-2 text-xs text-gray-500">Formats plain text while preserving rich pasted content. Review the result, then save the question.</p>
                 <RichTextEditor
                   key={`answer-${editorSessionKey}`}
                   value={editingAnswerText}
