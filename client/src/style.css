@@ -1,2 +1,15 @@
 /* Global stylesheet: imports Tailwind CSS for the React interface. */
 @import "tailwindcss";
+
+.rich-content h1, .rich-content h2, .rich-content h3, .rich-content h4 { font-weight: 700; line-height: 1.25; margin: 1rem 0 0.5rem; }
+.rich-content h1 { font-size: 1.5rem; }
+.rich-content h2 { font-size: 1.3rem; }
+.rich-content h3 { font-size: 1.1rem; }
+.rich-content p { margin: 0.5rem 0; }
+.rich-content hr { border: 0; border-top: 1px solid #d1d5db; margin: 1rem 0; }
+.rich-content pre { overflow-x: auto; margin: 0.75rem 0; padding: 0.75rem; border-radius: 0.5rem; background: #111827; color: #f9fafb; white-space: pre; }
+.rich-content code { border-radius: 0.25rem; background: #e5e7eb; padding: 0.1rem 0.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.rich-content pre code { background: transparent; padding: 0; color: inherit; }
+.rich-content table { width: 100%; margin: 0.75rem 0; border-collapse: collapse; font-size: 0.875rem; }
+.rich-content th, .rich-content td { border: 1px solid #d1d5db; padding: 0.5rem; text-align: left; vertical-align: top; }
+.rich-content th { background: #eef2ff; font-weight: 700; }

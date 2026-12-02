@@ -129,7 +129,7 @@ export default function RichTextEditor({ value, onChange, placeholder, className
         contentEditable
         onInput={handleInput}
         onBlur={syncValue}
-        className={`p-3 min-h-[120px] focus:outline-none [&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6 [&_li]:mb-1 ${className}`}
+        className={`rich-content p-3 min-h-[120px] focus:outline-none [&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6 [&_li]:mb-1 ${className}`}
         style={{ whiteSpace: 'pre-wrap' }}
         suppressContentEditableWarning={true}
         data-placeholder={placeholder}

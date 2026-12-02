@@ -171,7 +171,10 @@ ipcMain.handle("download-update", async () => {
 
 ipcMain.handle("install-update", () => {
   if (isDev) return { status: "dev" };
-  autoUpdater.quitAndInstall();
+  // Run the already-downloaded NSIS updater silently in the existing install
+  // location, then reopen the app. Users only need to restart for updates.
+  autoUpdater.quitAndInstall(true, true);
+  return { status: "installing" };
 });
 
 app.whenReady().then(() => {

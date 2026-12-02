@@ -7,11 +7,13 @@ import {
   FiX,
   FiTrash2,
   FiCheck,
+  FiAlignLeft,
   FiMenu
 } from "react-icons/fi";
 import { localStorageService } from "../services/localStorage";
 import { highlightHtml } from "../utils/highlightSearch";
 import { sanitizeRichText } from "../utils/sanitizeRichText";
+import { formatRichText } from "../utils/formatRichText";
 import RichTextEditor from "./RichTextEditor";
 
 export default function QuestionBoard({
@@ -200,6 +202,11 @@ export default function QuestionBoard({
       console.error('Failed to delete question:', err);
       setError('Failed to delete question');
     }
+  };
+
+  const formatAnswer = () => {
+    if (!editingAnswerText.trim()) return;
+    onSetEditingAnswerText(formatRichText(editingAnswerText));
   };
 
   const handleDragStart = (index) => {
@@ -397,7 +404,7 @@ export default function QuestionBoard({
                     whiteSpace: 'pre-wrap', 
                     wordWrap: 'break-word'
                   }}
-                  className="[&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6 [&_li]:mb-1 [&_.search-highlight]:bg-yellow-200 [&_.search-highlight]:text-yellow-900 [&_.search-highlight]:rounded [&_.search-highlight]:px-0.5"
+                  className="rich-content [&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6 [&_li]:mb-1 [&_.search-highlight]:bg-yellow-200 [&_.search-highlight]:text-yellow-900 [&_.search-highlight]:rounded [&_.search-highlight]:px-0.5"
                 />
               ) : (
                 <span className="text-gray-400 italic">No answer yet...</span>
@@ -493,7 +500,8 @@ export default function QuestionBoard({
 
               {/* Answer Input */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Answer</label>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><label className="block text-sm font-semibold text-gray-700">Answer</label><button type="button" onClick={formatAnswer} disabled={!editingAnswerText.trim()} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50" title="Format headings, lists, tables, JSON, and code blocks"><FiAlignLeft />Auto-format answer</button></div>
+                <p className="mb-2 text-xs text-gray-500">Formats the current unsaved answer. Review the result, then save the question.</p>
                 <RichTextEditor
                   key={`answer-${editorSessionKey}`}
                   value={editingAnswerText}
