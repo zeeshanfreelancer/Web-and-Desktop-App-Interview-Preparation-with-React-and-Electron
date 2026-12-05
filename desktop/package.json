@@ -33,7 +33,7 @@
       },
       {
         "from": "../client/src/assets/Code_Generated_Imag.ico",
-        "to": "Code_Generated_Imag"
+        "to": "Code_Generated_Imag.ico"
       }
     ],
     "publish": {
@@ -43,7 +43,7 @@
     },
     "win": {
       "target": "nsis",
-      "icon": "../client/src/assets/interview-prep-logo.ico",
+      "icon": "../client/src/assets/Code_Generated_Imag.ico",
       "signAndEditExecutable": false
     },
     "nsis": {
