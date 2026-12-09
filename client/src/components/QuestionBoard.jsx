@@ -311,11 +311,11 @@ export default function QuestionBoard({
   return (
     <div className="w-full max-w-5xl mx-auto bg-white rounded-2xl shadow-lg p-6 m-7">
 
-      {(questions[language] || []).length === 0 && (
+      {/* {(questions[language] || []).length === 0 && (
         <p className="text-gray-500 text-center mb-4">
           No questions yet. Add one!
         </p>
-      )}
+      )} */}
 
       {/* Questions List */}
       {filteredQuestions.length > 0 && (
